@@ -10699,3 +10699,58 @@ body {
     grid-template-columns: 1fr !important;
   }
 }
+
+/* ============================================================
+   SMOOTH FAQ ACCORDION ANIMATIONS (#faq)
+   ============================================================ */
+#faq .accordion-item {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.28s ease;
+}
+
+#faq .accordion-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(74, 48, 109, 0.08) !important;
+  border-color: rgba(212, 175, 55, 0.65) !important;
+}
+
+#faq .accordion-button {
+  transition: background-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+  padding: 1.05rem 1.25rem;
+}
+
+#faq .accordion-button::after {
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#faq .accordion-button:focus {
+  box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.28);
+  border-color: rgba(212, 175, 55, 0.6);
+}
+
+#faq .accordion-button:not(.collapsed) {
+  background: linear-gradient(90deg, #FFFDF7 0%, #FAF3E0 100%) !important;
+  color: #2E1A47 !important;
+  box-shadow: none;
+}
+
+#faq .collapsing {
+  transition: height 0.42s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  will-change: height;
+}
+
+#faq .accordion-collapse.show .accordion-body {
+  animation: faqBodyFadeIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes faqBodyFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

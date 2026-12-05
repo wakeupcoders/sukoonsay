@@ -981,22 +981,19 @@ function initMobileNav() {
     });
   }
 
-  // Header scroll shadow
-  window.addEventListener('scroll', () => {
-    if (window.scrollY > 25) {
-      header?.classList.add('scrolled');
-    } else {
-      header?.classList.remove('scrolled');
-    }
-  });
-
-  // Active nav link tracking on scroll
+  // Active nav link tracking + header scroll shadow (rAF-throttled)
   const sections = document.querySelectorAll('section[id], aside[id]');
   const navLinks = document.querySelectorAll('.nav-link');
+  let scrollTicking = false;
 
   function updateActiveLink() {
+    const rawScrollY = window.scrollY;
+    if (header) {
+      header.classList.toggle('scrolled', rawScrollY > 25);
+    }
+
     let currentSection = '';
-    const scrollY = window.scrollY + 120;
+    const scrollY = rawScrollY + 120;
 
     sections.forEach(section => {
       const sectionTop = section.offsetTop;
@@ -1007,10 +1004,7 @@ function initMobileNav() {
     });
 
     navLinks.forEach(link => {
-      link.classList.remove('active-link');
-      if (link.getAttribute('href') === currentSection) {
-        link.classList.add('active-link');
-      }
+      link.classList.toggle('active-link', link.getAttribute('href') === currentSection);
     });
   }
 
@@ -1022,7 +1016,15 @@ function initMobileNav() {
     });
   });
 
-  window.addEventListener('scroll', updateActiveLink, { passive: true });
+  window.addEventListener('scroll', () => {
+    if (!scrollTicking) {
+      requestAnimationFrame(() => {
+        updateActiveLink();
+        scrollTicking = false;
+      });
+      scrollTicking = true;
+    }
+  }, { passive: true });
   updateActiveLink();
 }
 
@@ -1049,24 +1051,22 @@ function initPsychiatryPreloader() {
   const preloader = document.getElementById('psychiatryPreloader');
   if (!preloader) return;
 
-  window.addEventListener('load', () => {
+  const hidePreloader = () => {
+    if (preloader.classList.contains('fade-out')) return;
+    preloader.classList.add('fade-out');
     setTimeout(() => {
-      preloader.classList.add('fade-out');
-      setTimeout(() => {
-        preloader.style.display = 'none';
-      }, 600);
-    }, 1000);
-  });
+      preloader.style.display = 'none';
+    }, 350);
+  };
 
-  // Safety fallback in case window load fired earlier
-  setTimeout(() => {
-    if (preloader && !preloader.classList.contains('fade-out')) {
-      preloader.classList.add('fade-out');
-      setTimeout(() => {
-        preloader.style.display = 'none';
-      }, 600);
-    }
-  }, 2200);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => setTimeout(hidePreloader, 150));
+  } else {
+    setTimeout(hidePreloader, 150);
+  }
+
+  // Safety fallback
+  setTimeout(hidePreloader, 600);
 }
 initPsychiatryPreloader();
 
